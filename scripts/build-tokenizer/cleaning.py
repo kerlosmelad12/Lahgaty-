@@ -31,7 +31,7 @@ The golden rule this split protects:
 
 import re
 from tokenizers import Regex
-
+from tokenizers.normalizers import NFC, Replace, Sequence
 
 _TEMPLATE_RE = re.compile(
     r"استشهاد\s*ب?(?:ويب|كتاب|دورية|خبر|مجلة|موسوعة|صحيفة)"   # AR cite templates
@@ -64,6 +64,29 @@ MIN_SECTION_WORDS = 8
 
 
 
+def build_normalizer():
+
+    return Sequence([
+        NFC(),
+        Replace(Regex( r"[\u064B-\u0652\u0640]"), "" ),
+        Replace("أ", "ا"),
+        Replace("إ", "ا"),
+        Replace("آ", "ا"),
+        Replace("ى", "ي"),   
+        Replace(Regex(r"[ \t]+"), " "),  # collapse spaces/tabs (keep newlines)
+    ])
+
+_NORMALIZER = build_normalizer()
+
+
+def normalize_text(text):
+    """
+    Lightweight normalization for a single string.
+    """
+
+    return _NORMALIZER.normalize_str(text)
+
+
 
 def _norm_title(title):
     """Normalize a heading for blocklist comparison (AR + EN aware)."""
@@ -74,9 +97,6 @@ def _norm_title(title):
               .replace("ى", "ي").replace("ة", "ه"))
     return re.sub(r"\s+", " ", t).strip()
 
-
-def normalize_text(text):
-    pass
 
 
 def split_into_sections(text):
