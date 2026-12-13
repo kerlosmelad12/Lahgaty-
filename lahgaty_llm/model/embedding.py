@@ -33,6 +33,6 @@ class InputEmbedding(nn.Module):
         token=self.token_embedding(input_ids)
         pos = self.posional_embedding(positions)
 
-        return (self.dropout(token+pos))
+        return (self.dropout(token+pos)) #(B, seq_length, d_model)
 
      
